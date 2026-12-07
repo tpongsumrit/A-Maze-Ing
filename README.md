@@ -40,16 +40,22 @@
 
 # Resource 
 [DFS vs. BFS Visualiztion](https://medium.com/@batu.senturk/foundational-algorithms-in-computer-science-dfs-vs-bfs-d723458eda44)
-
-
+[MIT License](https://en.wikipedia.org/wiki/MIT_License)
 
 # Description
+A-Maze-Ing is a Python maze generator for the 42 curriculum. It reads a configuration file, generates a maze using Hunt-and-Kill, and uses breadth-first search (BFS) to print the shortest route from the entry to the exit.
 
 # AI USAGE
+We used Codex to review the maze generator and command-line code, diagnose configuration and import errors, and fix Flake8 and mypy issues.
 
-# Sorting Algorithm
+# Project Detail
+## Sorting Algorithm
     - BFS
         - How it's work ?  
             - BFS explores the maze layer by layer. The first time it reaches EXIT, that route is guaranteed to be the shortest.
 
             - It does not “pick a path and go back if wrong”. It keeps many possible paths waiting in the queue at the same time.
+
+# MIT License
+    - The MIT License on GitHub is a short, permissive open-source software license that lets others freely use, copy, modify, merge, publish, distribute, sublicense, and sell your code.
+    Your only main requirement is to include the original copyright notice and permission notice in copies or substantial portions of the software
