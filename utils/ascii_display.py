@@ -6,14 +6,15 @@
 #  By: nsomjaip <nsomjaip@student.42.fr>         +#+  +:+       +#+         #
 #                                              +#+#+#+#+#+   +#+            #
 #  Created: 2026/12/09 01:25:35 by nsomjaip        #+#    #+#               #
-#  Updated: 2026/12/09 03:30:18 by nsomjaip        ###   ########.fr        #
+#  Updated: 2026/12/09 04:22:38 by nsomjaip        ###   ########.fr        #
 #                                                                           #
 # ************************************************************************* #
 
 from mazegen.maze import Maze
 
 
-def path_to_positions(entry: tuple, path_str: str) -> list[tuple]:
+def path_to_positions(entry: tuple[int, int],
+                      path_str: str) -> list[tuple[int, int]]:
     col, row = entry
     position: list[tuple[int, int]] = [(row, col)]
     for c in path_str:
@@ -38,14 +39,16 @@ def render(maze: Maze, positions: list[tuple[int, int]]) -> str:
     lines: list[str] = []
 
     for row_cells in maze.grid:
-        # บรรทัดกำแพงบน: เริ่มด้วย "+" แล้วทุกเซลล์ใส่กำแพงบน 1 ตัวและตามด้วย "+"
+        # บรรทัดกำแพงบน: เริ่มด้วย "+"
+        # แล้วทุกเซลล์ใส่กำแพงบน 1 ตัวและตามด้วย "+"
         top_line = "+"
         for cell in row_cells:
             top_line += "-" if cell.walls["top"] else " "
             top_line += "+"
         lines.append(top_line)
 
-        # บรรทัดเนื้อเซลล์: กำแพงซ้ายของเซลล์แรก + (สัญลักษณ์ + กำแพงขวา) ทุกเซลล์
+        # บรรทัดเนื้อเซลล์: กำแพงซ้ายของเซลล์แรก
+        # + (สัญลักษณ์ + กำแพงขวา) ทุกเซลล์
         cell_line = ""
         for cell in row_cells:
             if cell.is_it42:
