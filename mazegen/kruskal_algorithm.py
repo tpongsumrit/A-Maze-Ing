@@ -6,7 +6,7 @@
 #  By: nsomjaip <nsomjaip@student.42.fr>         +#+  +:+       +#+         #
 #                                              +#+#+#+#+#+   +#+            #
 #  Created: 2026/12/08 00:57:08 by nsomjaip        #+#    #+#               #
-#  Updated: 2026/12/08 22:28:10 by nsomjaip        ###   ########.fr        #
+#  Updated: 2026/12/09 04:26:00 by nsomjaip        ###   ########.fr        #
 #                                                                           #
 # ************************************************************************* #
 
@@ -15,7 +15,7 @@ from .maze import Maze
 
 
 class UnionFind():
-    def __init__(self, num_cell):
+    def __init__(self, num_cell: int):
         # สร้าง list = 0 - numcell-1
         self.parent: list[int] = list(range(num_cell))
 
@@ -28,7 +28,7 @@ class UnionFind():
             current = self.parent[current]
         return current
 
-    def union(self, index_a: int, index_b: int):
+    def union(self, index_a: int, index_b: int) -> None:
         root_a = self.find(index_a)
         root_b = self.find(index_b)
         if root_a != root_b:
@@ -41,8 +41,8 @@ def cal_index(maze_width: int, cell: Maze.Cell) -> int:
 
 def kruskal_algorithm(maze: Maze, rng: random.Random) -> None:
     num_cell = maze.height * maze.width
-    walls_list: list[(Maze.Cell, Maze.Cell, str)] = []
-    union_find = UnionFind(num_cell)
+    walls_list: list[tuple[Maze.Cell, Maze.Cell, str]] = []
+    union_find: UnionFind = UnionFind(num_cell)
     for row in maze.grid:
         for cell in row:
             if cell.is_it42:
