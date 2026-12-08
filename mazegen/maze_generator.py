@@ -6,7 +6,7 @@
 #  By: nsomjaip <nsomjaip@student.42.fr>         +#+  +:+       +#+         #
 #                                              +#+#+#+#+#+   +#+            #
 #  Created: 2026/11/28 16:51:01 by nsomjaip        #+#    #+#               #
-#  Updated: 2026/12/06 21:29:44 by nsomjaip        ###   ########.fr        #
+#  Updated: 2026/12/09 00:08:52 by nsomjaip        ###   ########.fr        #
 #                                                                           #
 # ************************************************************************* #
 
@@ -14,6 +14,7 @@ import random
 import typing
 
 from .huntandkill_algorithm import huntandkill
+from .kruskal_algorithm import kruskal_algorithm
 from .maze import Maze
 
 
@@ -76,6 +77,8 @@ class MazeGenerator:
         # check Algo ว่าควรgenด้วยอะไร
         if algo_name == "huntandkill":
             huntandkill(self.maze, rng)
+        if algo_name == "kruskal":
+            kruskal_algorithm(self.maze, rng)
 
         # ถ้าConfig เป็น perfect ก็คือเสร็จแล้วแต่ถ้าไม่ก็ระเบิดทางตัน
         if not self.maze.config.get("perfect", True):
