@@ -5,7 +5,7 @@ PIP = $(VENV_BIN)/pip
 VENV_PYTHON = $(VENV_BIN)/python
 REQUIREMENT = requirement.txt
 
-MAIN = main.py
+MAIN = a_maze_ing.py
 CONFIG = config.txt
 
 MYPY_FLAGS	= --warn-return-any --warn-unused-ignores --ignore-missing-imports \
