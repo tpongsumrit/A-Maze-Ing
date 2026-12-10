@@ -35,6 +35,12 @@ def main() -> None:
         return
 
     print(path)
+    try:
+        with open("output.txt", "w") as f:
+            f.write(f"{path}")
+    except Exception as e:
+        print(f"{e}")
+
 
 
 def openfile(path: str) -> str | None:
