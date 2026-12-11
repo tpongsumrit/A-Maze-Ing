@@ -19,8 +19,8 @@ WALL_SIZE = 4
 BORDER = 1
 GRID_COLS = 11
 GRID_ROWS = 8
-Width = (GRID_COLS + 2 * BORDER) * TILE_SIZE
-Height = (GRID_ROWS + 2 * BORDER) * TILE_SIZE
+Width = (GRID_COLS + (2 * BORDER)) * TILE_SIZE
+Height = (GRID_ROWS + (2 * BORDER)) * TILE_SIZE
 # -------------------------------------------------------
 
 
