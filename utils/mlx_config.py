@@ -3,7 +3,7 @@
 # เป็นเลขรหัส event ของ X11: ใช้บอก mlx_hook ว่า "อยากฟังเหตุการณ์ประเภทไหน"
 EVENT_KEY_PRESS = 2       # มีการกดแป้นลง
 EVENT_KEY_RELEASE = 3     # มีการปล่อยแป้นขึ้น
-EVENT_WINDOW_CLOSE = 33   # หน้าต่างถูกปิด (ปุ่ม X) / DestroyNotify
+EVENT_WINDOW_CLOSE = 33   # ปุ่ม X (ClientMessage ไม่ใช่ DestroyNotify)
 
 # EVENT MASKS ---------------------------------------------
 # MASK คือตัวกรอง ที่บอก X11 ว่าให้ส่ง event นั้นมาจริง ๆ
