@@ -3,6 +3,7 @@ import sys
 from mazegen.maze_generator import MazeGenerator
 from utils.bfs_solver import solve
 from utils.config_parser import build_config, parse_lines
+from utils.mlx_display import MlxDisplay
 
 
 def main() -> None:
@@ -35,6 +36,9 @@ def main() -> None:
         return
 
     print(path)
+
+    mlx = MlxDisplay(maze)
+    mlx.run((0, 0), (8, 8), [(0, 0), [0, 1], [0, 2]])
 
 
 def openfile(path: str) -> str | None:
