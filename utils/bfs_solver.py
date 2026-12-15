@@ -23,7 +23,7 @@ def _reconstruct(parent: _Parent, goal: tuple[int, int]) -> str:
         moves.append(letter)
         current = previous
     moves.reverse()
-    return "".join(moves)
+    return ("".join(moves), parent)
 
 
 def solve(

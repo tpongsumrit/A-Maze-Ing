@@ -32,7 +32,7 @@ def main() -> None:
 
     entry = params["entry"]
     exit_pos = params["exit"]
-    path = solve(maze, entry, exit_pos)
+    location, path = solve(maze, entry, exit_pos)
     if path is None:
         print("Error: no path from ENTRY to EXIT", file=sys.stderr)
         return
@@ -45,6 +45,7 @@ def main() -> None:
         return
 
     print(path)
+    # print(location)
 
 
 
