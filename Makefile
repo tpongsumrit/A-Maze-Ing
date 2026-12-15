@@ -7,6 +7,7 @@ REQUIREMENT = requirement.txt
 
 MAIN = a_maze_ing.py
 CONFIG = config.txt
+SOURCES = a_maze_ing.py mazegen utils
 
 MYPY_FLAGS	= --warn-return-any --warn-unused-ignores --ignore-missing-imports \
 			  --disallow-untyped-defs --check-untyped-defs
@@ -31,9 +32,9 @@ clean:
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
 
 lint:
-	flake8 .
-	mypy . $(MYPY_FLAGS)
+	flake8 $(SOURCES)
+	mypy $(SOURCES) $(MYPY_FLAGS)
 
 lint-strict:
-	flake8 .
-	mypy . --strict
+	flake8 $(SOURCES)
+	mypy $(SOURCES) --strict
