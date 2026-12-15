@@ -1,5 +1,6 @@
 import sys
 
+from mazegen.maze import Maze
 from mazegen.maze_generator import MazeGenerator
 from utils.bfs_solver import solve
 from utils.config_parser import build_config, parse_lines
@@ -29,12 +30,23 @@ def main() -> None:
         print(f"Error: {exc}", file=sys.stderr)
         return
 
-    path = solve(maze, params["entry"], params["exit"])
+    entry = params["entry"]
+    exit_pos = params["exit"]
+    location, path = solve(maze, entry, exit_pos)
     if path is None:
-        print("Error: no path from ENTRY to EXIT")
+        print("Error: no path from ENTRY to EXIT", file=sys.stderr)
+        return
+
+    filename = params["output_file"]
+    try:
+        write_output(maze, entry, exit_pos, path, filename)
+    except OSError as exc:
+        print(f"Error: cannot write '{filename}': {exc}", file=sys.stderr)
         return
 
     print(path)
+    # print(location)
+
 
 
 def openfile(path: str) -> str | None:
@@ -44,6 +56,28 @@ def openfile(path: str) -> str | None:
     except OSError as exc:
         print(f"Error: cannot open '{path}': {exc}")
         return None
+
+
+def write_output(
+    maze: Maze,
+    entry: tuple[int, int],
+    exit_pos: tuple[int, int],
+    path: str,
+    filename: str,
+) -> None:
+    wall_bits = (("top", 1), ("right", 2), ("bottom", 4), ("left", 8))
+
+    with open(filename, "w", encoding="ascii", newline="\n") as output:
+        for row in maze.grid:
+            digits = []
+            for cell in row:
+                mask = sum(bit for wall, bit in wall_bits if cell.walls[wall])
+                digits.append(f"{mask:X}")
+            output.write("".join(digits) + "\n")
+
+        output.write(f"\n{entry[0]},{entry[1]}\n")
+        output.write(f"{exit_pos[0]},{exit_pos[1]}\n")
+        output.write(f"{path}\n")
 
 
 if __name__ == "__main__":

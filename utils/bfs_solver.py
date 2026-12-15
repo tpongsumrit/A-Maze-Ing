@@ -12,7 +12,7 @@ _LETTERS: dict[str, str] = {
 _Parent = dict[tuple[int, int], tuple[tuple[int, int], str] | None]
 
 
-def _reconstruct(parent: _Parent, goal: tuple[int, int]) -> str:
+def _reconstruct(parent: _Parent, goal: tuple[int, int]) -> tuple[str, _Parent]:
     moves: list[str] = []
     current = goal
     while True:
@@ -23,7 +23,7 @@ def _reconstruct(parent: _Parent, goal: tuple[int, int]) -> str:
         moves.append(letter)
         current = previous
     moves.reverse()
-    return "".join(moves)
+    return ("".join(moves), parent)
 
 
 def solve(
