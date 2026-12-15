@@ -10,6 +10,8 @@
 #                                                                           #
 # ************************************************************************* #
 
+"""อัลกอริทึมและตัวควบคุมการสร้างเขาวงกต"""
+
 import random
 import typing
 
@@ -18,7 +20,9 @@ from .kruskal_algorithm import kruskal_algorithm
 from .maze import Maze
 
 
-class Pattern42():
+class Pattern42:
+    """พิกัดของลาย "42" ที่จะแสดงในเขาวงกต"""
+
     PATTERN: list[tuple[int, int]] = [
         (0, 0), (0, 4), (0, 5), (0, 6),
         (1, 0), (1, 6),
@@ -28,18 +32,25 @@ class Pattern42():
     ]
 
 
-class Algolist():
+class Algolist:
+    """รายชื่ออัลกอริทึมที่รองรับ"""
+
     ALGO_LIST: list[str] = ["huntandkill", "kruskal"]
 
 
 class MazeGenerator:
+    """สร้างเขาวงกตจากข้อมูล config ที่ตรวจสอบแล้ว"""
+
     def __init__(self, data: dict[str, typing.Any]) -> None:
+        """เก็บค่า config สำหรับการสร้างเขาวงกต"""
         self.data = data
 
     def check_size(self) -> bool:
+        """คืนค่า True เมื่อเขาวงกตใหญ่พอสำหรับลาย 42"""
         return self.maze.height >= 7 and self.maze.width >= 9
 
     def place_42(self) -> None:
+        """ทำเครื่องหมาย cell ลาย 42 ตรงกลางให้เป็นบล็อกปิด"""
         start_r = (self.maze.height - 5) // 2
         start_c = (self.maze.width - 7) // 2
 
@@ -55,6 +66,7 @@ class MazeGenerator:
             self.maze.grid[row + start_r][col + start_c].is_it42 = True
 
     def generate(self, algo_name: str) -> Maze:
+        """สร้างและคืนค่าเขาวงกตด้วยอัลกอริทึมที่เลือก"""
         # เราจะเช็คก่อนเลยว่ามีAlgo นี้ไหมถ้าไม่มีให้raise
         if algo_name not in Algolist.ALGO_LIST:
             raise ValueError(f"Unknown algorithm: {algo_name}")
@@ -90,6 +102,7 @@ class MazeGenerator:
         return self.maze
 
     def find_deadend(self) -> list[Maze.Cell]:
+        """คืนค่า cell ทางตัน (มีกำแพง 3 ด้าน) ที่ไม่ใช่ส่วนของ 42"""
         # เราจะทำการหาทางตันโดยหลักการแล้วทางตันจะเป็นทางที่มีwall3
         # และห้ามไปยุ่งกับcell ที่เซตเป็นเลข42
         deadend_cell: list[Maze.Cell] = []
@@ -100,27 +113,33 @@ class MazeGenerator:
         return deadend_cell
 
     def is_open_3x3(self, r0: int, c0: int) -> bool:
+        """คืนค่า True เมื่อบล็อก 3x3 ไม่มีกำแพงด้านใน"""
         # เช็คกำแพงแนวตั้ง (right/left) ทั้ง 3 แถว
         # แต่ละแถวมีรอยต่อ 2 จุด: right ของ col c0, c0+1
         # และ left ของ col c0+1, c0+2 (ฝั่งตรงข้ามของกำแพงเดียวกัน)
         # ถ้าเจอกำแพงคั่นกลางบล็อก ให้ return False
-        for r in range(r0, r0 + 3):
-            for c in range(c0, c0 + 2):
-                if (self.maze.grid[r][c].walls["right"]
-                        or self.maze.grid[r][c + 1].walls["left"]):
+        for row in range(r0, r0 + 3):
+            for col in range(c0, c0 + 2):
+                if (
+                    self.maze.grid[row][col].walls["right"]
+                    or self.maze.grid[row][col + 1].walls["left"]
+                ):
                     return False
         # เช็คกำแพงแนวนอน (bottom/top) ทั้ง 3 คอลัมน์
         # แต่ละคอลัมน์มีรอยต่อ 2 จุด: bottom ของ row r0, r0+1
         # และ top ของ row r0+1, r0+2 (ฝั่งตรงข้ามของกำแพงเดียวกัน)
         # ถ้าเจอกำแพงคั่นกลางบล็อก ให้ return False
-        for r in range(r0, r0 + 2):
-            for c in range(c0, c0 + 3):
-                if (self.maze.grid[r][c].walls["bottom"]
-                        or self.maze.grid[r + 1][c].walls["top"]):
+        for row in range(r0, r0 + 2):
+            for col in range(c0, c0 + 3):
+                if (
+                    self.maze.grid[row][col].walls["bottom"]
+                    or self.maze.grid[row + 1][col].walls["top"]
+                ):
                     return False
         return True
 
     def has_open_3x3_around(self, row: int, col: int) -> bool:
+        """คืนค่า True ถ้าการเปิดกำแพงใกล้ cell นี้ทำให้เกิดพื้นที่โล่ง 3x3"""
         # หาบล็อก 3x3 ทุกแบบที่ครอบ cell (row, col) อยู่
         # max(0, ...) กัน index ติดลบ (ขอบบน/ซ้าย)
         # row - 2 เพราะบล็อกที่เริ่มเหนือ cell ได้สูงสุด 2 แถว
@@ -136,6 +155,7 @@ class MazeGenerator:
         return False
 
     def bomb_deadend(self, rng: random.Random) -> None:
+        """เปิดทางตันโดยหลีกเลี่ยงการสร้างห้องโล่ง 3x3"""
         deadend: list[Maze.Cell] = self.find_deadend()
         for cell in deadend:
             # เพราะมีเคสที่ตอนแรกเป็นทางตันแต่มีตัวอื่นที่แก้แล้วเราเลยcheckอีกรอบ

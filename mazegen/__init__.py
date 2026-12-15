@@ -1,3 +1,6 @@
-from mazegen.maze import Maze
+"""Reusable maze generation package."""
 
-__all__ = ["Maze"]
+from mazegen.maze import Maze
+from mazegen.maze_generator import MazeGenerator
+
+__all__ = ["Maze", "MazeGenerator"]

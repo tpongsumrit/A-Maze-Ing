@@ -1,13 +1,19 @@
+"""จุดเริ่มต้นของโปรแกรม A-Maze-ing
+
+อ่านไฟล์ config สร้างเขาวงกต เขียนไฟล์ผลลัพธ์ และเปิดหน้าจอแสดงผล
+"""
+
 import sys
 
 from mazegen.maze import Maze
 from mazegen.maze_generator import MazeGenerator
-from utils.bfs_solver import solve
+from utils.bfs_solver import path_cells, solve
 from utils.config_parser import build_config, parse_lines
 from utils.mlx_display import MlxDisplay
 
 
 def main() -> None:
+    """รันโปรแกรมสร้างเขาวงกตจาก command line"""
     if len(sys.argv) != 2:
         print("Usage: python3 a_maze_ing.py config.txt")
         return
@@ -33,10 +39,11 @@ def main() -> None:
 
     entry = params["entry"]
     exit_pos = params["exit"]
-    location, path = solve(maze, entry, exit_pos)
-    if path is None:
+    result = solve(maze, entry, exit_pos)
+    if result is None:
         print("Error: no path from ENTRY to EXIT", file=sys.stderr)
         return
+    path, location = result
 
     filename = params["output_file"]
     try:
@@ -45,20 +52,19 @@ def main() -> None:
         print(f"Error: cannot write '{filename}': {exc}", file=sys.stderr)
         return
 
-    print(path)
-    # print(location)
-
+    cells = path_cells(location, (exit_pos[1], exit_pos[0]))
 
     mlx = MlxDisplay(maze)
-    mlx.run((0, 0), (8, 8), [(0, 0), [0, 1], [0, 2]])
+    mlx.run(entry, exit_pos, cells)
 
 
 def openfile(path: str) -> str | None:
+    """อ่านไฟล์และคืนค่าเนื้อหา ถ้าอ่านไม่ได้ให้คืน None"""
     try:
         with open(path, "r", encoding="utf-8") as handle:
             return handle.read()
     except OSError as exc:
-        print(f"Error: cannot open '{path}': {exc}")
+        print(f"Error: cannot open '{path}': {exc}", file=sys.stderr)
         return None
 
 
@@ -69,6 +75,7 @@ def write_output(
     path: str,
     filename: str,
 ) -> None:
+    """เขียนเขาวงกต พิกัดเข้า/ออก และเส้นทางลงไฟล์"""
     wall_bits = (("top", 1), ("right", 2), ("bottom", 4), ("left", 8))
 
     with open(filename, "w", encoding="ascii", newline="\n") as output:

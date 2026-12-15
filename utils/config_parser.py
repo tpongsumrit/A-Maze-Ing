@@ -1,7 +1,11 @@
+"""อ่านและตรวจสอบไฟล์ config ของเขาวงกต"""
+
 from typing import TypedDict
 
 
 class MazeParams(TypedDict):
+    """ค่าตั้งค่าของเขาวงกตที่ผ่านการตรวจสอบแล้ว"""
+
     width: int
     height: int
     entry: tuple[int, int]
@@ -13,6 +17,10 @@ class MazeParams(TypedDict):
 
 
 def parse_lines(content: str) -> dict[str, str] | None:
+    """แปลงบรรทัด KEY=VALUE เป็น dictionary
+
+    คืนค่า None และแสดง error ถ้ารูปแบบไม่ถูกต้อง
+    """
     data: dict[str, str] = {}
     for lineno, raw_line in enumerate(content.splitlines(), 1):
         line = raw_line.strip()
@@ -35,6 +43,7 @@ def parse_lines(content: str) -> dict[str, str] | None:
 
 
 def build_config(data: dict[str, str]) -> MazeParams | None:
+    """ตรวจสอบค่า config และคืนค่าพารามิเตอร์ที่มี type ถูกต้อง"""
     mandatory_keys = (
         "WIDTH",
         "HEIGHT",

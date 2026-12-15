@@ -10,16 +10,23 @@
 #                                                                           #
 # ************************************************************************* #
 
+"""อัลกอริทึม Kruskal สำหรับสร้างเขาวงกต"""
+
 import random
+
 from .maze import Maze
 
 
-class UnionFind():
-    def __init__(self, num_cell: int):
+class UnionFind:
+    """โครงสร้าง Disjoint-set ที่ใช้ในอัลกอริทึม Kruskal"""
+
+    def __init__(self, num_cell: int) -> None:
+        """สร้างเซตเริ่มต้นให้แต่ละ cell"""
         # สร้าง list = 0 - numcell-1
         self.parent: list[int] = list(range(num_cell))
 
     def find(self, index: int) -> int:
+        """คืนค่า root ของ index ที่กำหนด"""
         # เราทำแบบนี้เพราะตอนแรก index กับ ค่าของindex
         # จะตรงกันแต่หลังใช้ union
         # มันจะไม่ตรงกันแต่มันจะพาเราไปหา root ของมันได้
@@ -29,6 +36,7 @@ class UnionFind():
         return current
 
     def union(self, index_a: int, index_b: int) -> None:
+        """รวมสองเซตเข้าด้วยกันถ้ายังไม่อยู่เซตเดียวกัน"""
         root_a = self.find(index_a)
         root_b = self.find(index_b)
         if root_a != root_b:
@@ -36,10 +44,12 @@ class UnionFind():
 
 
 def cal_index(maze_width: int, cell: Maze.Cell) -> int:
-    return (maze_width * cell.row + cell.col)
+    """แปลงตำแหน่ง cell ในเขาวงกตเป็น index แบบเส้นตรง"""
+    return maze_width * cell.row + cell.col
 
 
 def kruskal_algorithm(maze: Maze, rng: random.Random) -> None:
+    """สร้างทางเดินในเขาวงกตด้วยอัลกอริทึม Kruskal แบบสุ่ม"""
     num_cell = maze.height * maze.width
     walls_list: list[tuple[Maze.Cell, Maze.Cell, str]] = []
     union_find: UnionFind = UnionFind(num_cell)

@@ -11,12 +11,15 @@
 # ************************************************************************* #
 
 
+"""อัลกอริทึม Hunt-and-Kill สำหรับสร้างเขาวงกต"""
+
 import random
 
 from .maze import Maze
 
 
 def hunt(maze: Maze, rng: random.Random) -> Maze.Cell | None:
+    """หา cell ที่ยังไม่ถูกเยี่ยมชมซึ่งติดกับส่วนที่เยี่ยมชมแล้ว"""
     for i in range(maze.height):
         for j in range(maze.width):
             cell = maze.grid[i][j]
@@ -35,6 +38,7 @@ def hunt(maze: Maze, rng: random.Random) -> Maze.Cell | None:
 
 
 def get_start_cell(maze: Maze) -> Maze.Cell | None:
+    """คืนค่า cell จุดเริ่มต้นจาก config ถ้าใช้งานได้"""
     if "entry" in maze.config:
         x1, y1 = maze.config["entry"]
         if 0 <= y1 < maze.height and 0 <= x1 < maze.width:
@@ -45,7 +49,7 @@ def get_start_cell(maze: Maze) -> Maze.Cell | None:
 
 
 def huntandkill(maze: Maze, rng: random.Random) -> None:
-
+    """สร้างทางเดินในเขาวงกตด้วยอัลกอริทึม Hunt-and-Kill"""
     # อันนี้เดี๋ยวลบออกถ้า config สำเร็จแล้ว
     # เป็นการเอา Cell entry มาเป็นจุดเริ่มต้น
     cur: Maze.Cell | None = get_start_cell(maze)

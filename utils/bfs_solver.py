@@ -1,3 +1,5 @@
+"""ค้นหาเส้นทางสั้นสุดในเขาวงกตด้วย BFS"""
+
 from collections import deque
 
 from mazegen.maze import Maze
@@ -12,7 +14,10 @@ _LETTERS: dict[str, str] = {
 _Parent = dict[tuple[int, int], tuple[tuple[int, int], str] | None]
 
 
-def _reconstruct(parent: _Parent, goal: tuple[int, int]) -> tuple[str, _Parent]:
+def _reconstruct(
+    parent: _Parent, goal: tuple[int, int]
+) -> tuple[str, _Parent]:
+    """สร้างข้อความเส้นทางจาก ENTRY ไป EXIT จาก parent map"""
     moves: list[str] = []
     current = goal
     while True:
@@ -29,21 +34,26 @@ def _reconstruct(parent: _Parent, goal: tuple[int, int]) -> tuple[str, _Parent]:
 def solve(
     maze: Maze,
     entry: tuple[int, int],
-    exit: tuple[int, int],
-) -> str | None:
+    exit_pos: tuple[int, int],
+) -> tuple[str, _Parent] | None:
+    """คืนค่าเส้นทางสั้นสุดและ parent map หรือ None ถ้าไปไม่ถึง
+
+    พิกัดใช้รูปแบบ (x, y) / (col, row) และเส้นทางใช้ตัวอักษร N, E, S, W
+    """
     start = (entry[1], entry[0])
-    goal = (exit[1], exit[0])
+    goal = (exit_pos[1], exit_pos[0])
 
     if not (0 <= start[0] < maze.height and 0 <= start[1] < maze.width):
         return None
     if not (0 <= goal[0] < maze.height and 0 <= goal[1] < maze.width):
         return None
     if start == goal:
-        return ""
+        parent: _Parent = {start: None}
+        return ("", parent)
 
     queue: deque[tuple[int, int]] = deque([start])
     visited: set[tuple[int, int]] = {start}
-    parent: _Parent = {start: None}
+    parent = {start: None}
 
     while queue:
         row, col = queue.popleft()
@@ -58,3 +68,21 @@ def solve(
             queue.append(nxt)
 
     return None
+
+
+def path_cells(
+    parent: _Parent, goal: tuple[int, int]
+) -> list[tuple[int, int]]:
+    """ย้อน parent map จากจุดเป้าหมายกลับมา
+
+    คืนค่าตำแหน่ง (col, row) เรียงจากทางเข้าไปทางออก
+    """
+    cells: list[tuple[int, int]] = []
+    current: tuple[int, int] | None = goal
+    while current is not None:
+        row, col = current
+        cells.append((col, row))
+        step = parent[current]
+        current = step[0] if step else None
+    cells.reverse()
+    return cells
