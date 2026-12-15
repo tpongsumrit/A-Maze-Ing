@@ -1,5 +1,5 @@
 import mlx
-import mlx_config as mc
+import utils.mlx_config as mc
 from mazegen.maze import Maze
 
 # -------------------------------------------------------
