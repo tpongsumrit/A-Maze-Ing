@@ -109,11 +109,12 @@ def build_config(data: dict[str, str]) -> MazeParams | None:
         except ValueError:
             print(f"Error: SEED must be an integer, got '{data['SEED']}'")
             return None
-
-    algorithm = data.get("ALGORITHM", "huntandkill").strip()
+        
+    algorithm = data.get("ALGORITHM", "kruskal").strip().lower()
     if not algorithm:
-        print("Error: ALGORITHM must not be empty")
-        return None
+        algorithm = "huntandkill"
+
+    print(f"{algorithm}")
 
     return {
         "width": width,

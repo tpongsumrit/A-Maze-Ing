@@ -8,4 +8,4 @@ PERFECT=False
 
 # Optional keys (only if implemented)
 # SEED=42
-# ALGORITHM=huntandkill
+ALGORITHM=
