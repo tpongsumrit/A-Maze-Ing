@@ -273,9 +273,10 @@ class MlxDisplay():
         self.write_rect(self.maze_w, 0, UI_W, self.win_h, mc.C_UI_BG)
         labels = [
             ("Change Gen Algo", mc.C_UI_ACTIVE),
+            (f"Current Algo: {self.maze.config['algorithm']}",
+             mc.C_UI_ACTIVE),
             ("Change Theme", mc.C_UI_INACTIVE),
-            ("Press A: Show Animation", mc.C_UI_ACTIVE),
-            ("Reset", mc.C_UI_INACTIVE),
+            ("Press A: Show Animation", mc.C_UI_ACTIVE)
         ]
         self._ui_texts.clear()
         for i, (text, label_color) in enumerate(labels):
