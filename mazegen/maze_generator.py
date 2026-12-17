@@ -6,7 +6,7 @@
 #  By: nsomjaip <nsomjaip@student.42.fr>         +#+  +:+       +#+         #
 #                                              +#+#+#+#+#+   +#+            #
 #  Created: 2026/11/28 16:51:01 by nsomjaip        #+#    #+#               #
-#  Updated: 2026/12/09 00:08:52 by nsomjaip        ###   ########.fr        #
+#  Updated: 2026/12/16 03:09:02 by nsomjaip        ###   ########.fr        #
 #                                                                           #
 # ************************************************************************* #
 
@@ -75,11 +75,8 @@ class MazeGenerator:
         self.maze = Maze(self.data)
 
         # ถ้า Size เริ่มต้นน้อยกว่าที่จะทำเลข 42 ให้ Raise
-        if not self.check_size():
-            raise ValueError("Size is small: Minimum = 9 * 7")
-
-        # สร้างเลข42 ในmaze
-        self.place_42()
+        if self.check_size():
+            self.place_42()
 
         # รับ seed จากconfig ถ้าไม่มีจะได้ None และทับค่าด้วยการRandomเอง
         rng = random.Random(self.data.get("seed"))

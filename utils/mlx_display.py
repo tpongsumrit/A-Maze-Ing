@@ -1,3 +1,5 @@
+import time
+
 import mlx
 import utils.mlx_config as mc
 from mazegen.maze import Maze
@@ -9,6 +11,7 @@ BORDER = 1
 UI_W = 400
 UI_BTN_H = 30
 UI_BTN_W = UI_W - 120
+ANIM_STEP_DELAY = 0.2
 # -------------------------------------------------------
 
 
@@ -17,7 +20,7 @@ class MlxDisplay():
         self.maze = maze
         self.grid_cols = maze.width
         self.grid_rows = maze.height
-        self.maze_w = (self.grid_cols + 2 * BORDER) * TILE_SIZE
+        self.maze_w = (self.grid_cols + (2 * BORDER)) * TILE_SIZE
         self.win_w = self.maze_w + UI_W
         self.win_h = (self.grid_rows + (2 * BORDER)) * TILE_SIZE
 
@@ -32,10 +35,19 @@ class MlxDisplay():
                                                    self.win_w, self.win_h)
         tuple_data_addr = self.minilibx.mlx_get_data_addr(self.img_ptr)
         self.img_addr, _, self.img_size_line, _ = tuple_data_addr
+        self._ui_texts: list[tuple[str, int, int]] = []
 
     def run(self, entry: tuple[int, int], exit_pos: tuple[int, int],
             path_cells: list[tuple[int, int]]) -> None:
-        self.render_scene(entry, exit_pos, path_cells)
+
+        self.entry = entry
+        self.exit = exit_pos
+        self.animation_path = path_cells
+        self.animation_active = False
+
+        self.render_scene(self.entry, self.exit, self.animation_path)
+
+        self.minilibx.mlx_loop_hook(self.mlx_ptr, self.animation_handler, None)
 
         self.minilibx.mlx_hook(self.win_ptr, mc.EVENT_KEY_PRESS,
                                mc.MASK_KEY_PRESS, self.key_press_handler, None)
@@ -147,17 +159,55 @@ class MlxDisplay():
         if cell.walls["top"]:
             self.draw_wall_north(tile_col, tile_row)
 
+    # Color Conversion
+    # -------------------------------------------------------
+    @staticmethod
+    def change_color_format(color: int) -> int:
+        # color ปกติเราใช้เป็น 0xRRGGBB -> 0xBBGGRR
+        # cuz mlx_string_put want this format
+        r = (color >> 16) & 0xFF
+        g = (color >> 8) & 0xFF
+        b = color & 0xFF
+        return (b << 16) | (g << 8) | r
+
     # HOOKS
     # -------------------------------------------------------
 
     def key_press_handler(self, keycode: int, param: object) -> int:
         if keycode == mc.KEY_ESC:
             self.minilibx.mlx_loop_exit(self.mlx_ptr)
+            return 0
+
+        if keycode == mc.KEY_A:
+            self.animation_active = True
+            self.animation_show = 0
+            self.animation_last = 0.0
+            self.render_scene(self.entry, self.exit, [])
+            return 0
+
         return 0
 
     def close_handler(self, param: object) -> int:
         self.minilibx.mlx_loop_exit(self.mlx_ptr)
         return 0
+
+    def animation_handler(self, param: object) -> None:
+        if not self.animation_active:
+            return
+        if self.animation_show >= len(self.animation_path):
+            self.animation_active = False
+            return
+
+        now = time.monotonic()
+        if now - self.animation_last < ANIM_STEP_DELAY:
+            return
+
+        self.animation_last = now
+        self.animation_show += 1
+        self.render_scene(self.entry,
+                          self.exit,
+                          self.animation_path[:self.animation_show])
+
     # SCENE RENDER
     # -------------------------------------------------------
 
@@ -174,6 +224,7 @@ class MlxDisplay():
         self.draw_overlay(entry, exit_pos)
         self.draw_ui()
         self.render()
+        self.draw_ui_text()
 
     def draw_floor(self) -> None:
         """Layer 1: Fill window background, then all maze tile interiors.
@@ -221,12 +272,24 @@ class MlxDisplay():
         ui_center_x = self.maze_w + UI_W // 2
         self.write_rect(self.maze_w, 0, UI_W, self.win_h, mc.C_UI_BG)
         labels = [
-            (UI_BTN_W, UI_BTN_H, mc.C_UI_ACTIVE),
-            (UI_BTN_W, UI_BTN_H, mc.C_UI_INACTIVE),
-            (UI_BTN_W, UI_BTN_H, mc.C_UI_INACTIVE),
-            (UI_BTN_W, UI_BTN_H, mc.C_UI_INACTIVE),
+            ("Change Gen Algo", mc.C_UI_ACTIVE),
+            (f"Algo: {self.maze.config['algorithm']}",
+             mc.C_UI_ACTIVE),
+            ("Change Theme", mc.C_UI_INACTIVE),
+            ("A: Show Animation", mc.C_UI_ACTIVE)
         ]
-        for i, (label_w, label_h, label_color) in enumerate(labels):
-            label_x = ui_center_x - label_w // 2
+        self._ui_texts.clear()
+        for i, (text, label_color) in enumerate(labels):
+            label_x = ui_center_x - UI_BTN_W // 2
             label_y = TILE_SIZE + i * (UI_BTN_H * 2)
-            self.write_rect(label_x, label_y, label_w, label_h, label_color)
+            self.write_rect(label_x, label_y, UI_BTN_W, UI_BTN_H, label_color)
+            text_x = ui_center_x - (len(text) * mc.MLX_CHAR_W) // 2
+            # mlx_string_put ของ backend นี้วาด glyph ต่ำกว่า y ที่ส่งไป 5px
+            text_y = label_y + (UI_BTN_H - mc.MLX_CHAR_H) // 2 - 5
+            self._ui_texts.append((text, text_x, text_y))
+
+    def draw_ui_text(self) -> None:
+        for text, text_x, text_y in self._ui_texts:
+            self.minilibx.mlx_string_put(
+                self.mlx_ptr, self.win_ptr, text_x, text_y,
+                self.change_color_format(mc.C_WHITE), text)
