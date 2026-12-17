@@ -24,6 +24,9 @@ class MlxDisplay():
         self.win_w = self.maze_w + UI_W
         self.win_h = (self.grid_rows + (2 * BORDER)) * TILE_SIZE
 
+        self.theme_index = 0
+        self.theme = mc.THEMES[mc.THEME_ORDER[self.theme_index]]
+
         self.minilibx = mlx.Mlx()
 
         self.mlx_ptr = self.minilibx.mlx_init()
@@ -128,25 +131,29 @@ class MlxDisplay():
         """North wall: top edge strip, trimmed at both corners."""
         self.write_rect(self.tile_pixel_x(tile_col) + WALL_SIZE,
                         self.tile_pixel_y(tile_row),
-                        TILE_SIZE - 2 * WALL_SIZE, WALL_SIZE, mc.C_WALL)
+                        TILE_SIZE - 2 * WALL_SIZE, WALL_SIZE,
+                        self.theme["wall"])
 
     def draw_wall_south(self, tile_col: int, tile_row: int) -> None:
         """South wall: bottom edge strip, trimmed at both corners."""
         self.write_rect(self.tile_pixel_x(tile_col) + WALL_SIZE,
                         self.tile_pixel_y(tile_row) + TILE_SIZE - WALL_SIZE,
-                        TILE_SIZE - 2 * WALL_SIZE, WALL_SIZE, mc.C_WALL)
+                        TILE_SIZE - 2 * WALL_SIZE, WALL_SIZE,
+                        self.theme["wall"])
 
     def draw_wall_west(self, tile_col: int, tile_row: int) -> None:
         """West wall: left edge strip, trimmed at both corners."""
         self.write_rect(self.tile_pixel_x(tile_col),
                         self.tile_pixel_y(tile_row) + WALL_SIZE,
-                        WALL_SIZE, TILE_SIZE - 2 * WALL_SIZE, mc.C_WALL)
+                        WALL_SIZE, TILE_SIZE - 2 * WALL_SIZE,
+                        self.theme["wall"])
 
     def draw_wall_east(self, tile_col: int, tile_row: int) -> None:
         """East wall: right edge strip, trimmed at both corners."""
         self.write_rect(self.tile_pixel_x(tile_col) + TILE_SIZE - WALL_SIZE,
                         self.tile_pixel_y(tile_row) + WALL_SIZE,
-                        WALL_SIZE, TILE_SIZE - 2 * WALL_SIZE, mc.C_WALL)
+                        WALL_SIZE, TILE_SIZE - 2 * WALL_SIZE,
+                        self.theme["wall"])
 
     def draw_tile_walls(self, tile_col: int,
                         tile_row: int, cell: Maze.Cell) -> None:
@@ -183,6 +190,14 @@ class MlxDisplay():
             self.animation_show = 0
             self.animation_last = 0.0
             self.render_scene(self.entry, self.exit, [])
+            return 0
+
+        if keycode == mc.KEY_T:
+            self.theme_index = (self.theme_index + 1) % len(mc.THEME_ORDER)
+            self.theme = mc.THEMES[mc.THEME_ORDER[self.theme_index]]
+            path = (self.animation_path[:self.animation_show]
+                    if self.animation_active else [])
+            self.render_scene(self.entry, self.exit, path)
             return 0
 
         return 0
@@ -231,22 +246,22 @@ class MlxDisplay():
         Background covers the full window including the border margin.
         Everything else draws on top of this.
         """
-        self.write_rect(0, 0, self.win_w, self.win_h, mc.C_BG)
+        self.write_rect(0, 0, self.win_w, self.win_h, self.theme["bg"])
         for row in range(self.grid_rows):
             for col in range(self.grid_cols):
-                self.draw_tile(col, row, mc.C_FLOOR)
+                self.draw_tile(col, row, self.theme["floor"])
 
     def draw_pattern(self) -> None:
         """Layer 2: Pattern tiles - decorative cells, drawn over floor."""
         for row_cells in self.maze.grid:
             for cell in row_cells:
                 if cell.is_it42:
-                    self.draw_tile(cell.col, cell.row, mc.C_PATTERN)
+                    self.draw_tile(cell.col, cell.row, self.theme["pattern"])
 
     def draw_path(self, path_cells: list[tuple[int, int]]) -> None:
         """Layer 3: Solution path, drawn after pattern tiles."""
         for tile_col, tile_row in path_cells:
-            self.draw_tile(tile_col, tile_row, mc.C_PATH)
+            self.draw_tile(tile_col, tile_row, self.theme["path"])
 
     def draw_overlay(self, entry: tuple[int, int],
                      exit_pos: tuple[int, int]) -> None:
@@ -257,8 +272,8 @@ class MlxDisplay():
         conventional, not required: wall strips and tile interiors occupy
         different pixels and never overlap.
         """
-        self.draw_tile(*entry, mc.C_ENTRY)
-        self.draw_tile(*exit_pos, mc.C_EXIT)
+        self.draw_tile(*entry, self.theme["entry"])
+        self.draw_tile(*exit_pos, self.theme["exit"])
         for row in range(self.grid_rows):
             for col in range(self.grid_cols):
                 cell = self.maze.grid[row][col]
@@ -270,12 +285,13 @@ class MlxDisplay():
         Never overlaps maze area - drawn independently.
         """
         ui_center_x = self.maze_w + UI_W // 2
-        self.write_rect(self.maze_w, 0, UI_W, self.win_h, mc.C_UI_BG)
+        self.write_rect(self.maze_w, 0, UI_W, self.win_h, self.theme["ui_bg"])
         labels = [
-            (f"Algo:{self.maze.config['algorithm']}",
-             mc.C_UI_INACTIVE),
-            ("T:Change Theme", mc.C_UI_ACTIVE),
-            ("A:Animation", mc.C_UI_ACTIVE),
+            (f"Gen:{self.maze.config['algorithm']}",
+             self.theme["ui_inactive"]),
+            ("Solve:BFS", self.theme["ui_inactive"]),
+            ("T:Change Theme", self.theme["ui_active"]),
+            ("A:Animation", self.theme["ui_active"]),
         ]
         self._ui_texts.clear()
         for i, (text, label_color) in enumerate(labels):
@@ -290,4 +306,4 @@ class MlxDisplay():
         for text, text_x, text_y in self._ui_texts:
             self.minilibx.mlx_string_put(
                 self.mlx_ptr, self.win_ptr, text_x, text_y,
-                self.change_color_format(mc.C_WHITE), text)
+                self.change_color_format(self.theme["text"]), text)

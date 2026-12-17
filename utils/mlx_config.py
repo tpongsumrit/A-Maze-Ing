@@ -16,6 +16,35 @@ MASK_KEY_PRESS = 1
 MASK_KEY_RELEASE = 2
 MASK_NONE = 0
 
+# =============================================================================
+# Themes
+THEMES = {
+    "default": {
+        "bg": 0x323232, "floor": 0x404040, "wall": 0xDDDDDD,
+        "entry": 0x2A4C73, "exit": 0x2A4C73, "path": 0x499847,
+        "pattern": 0xF9A013, "player": 0xA54900,
+        "ui_bg": 0x1D1D1D, "ui_active": 0xA54900,
+        "ui_inactive": 0x2A4C73, "text": 0xDDDDDD,
+    },
+    "neon": {
+        "bg": 0x0B0B1A, "floor": 0x151528, "wall": 0x00F5FF,
+        "entry": 0xFF2E97, "exit": 0xFF2E97, "path": 0x39FF14,
+        "pattern": 0xFFD700, "player": 0xFF2E97,
+        "ui_bg": 0x050510, "ui_active": 0xFF2E97,
+        "ui_inactive": 0x3B3B6B, "text": 0xFFFFFF,
+    },
+    "light": {
+        "bg": 0xF0F0F0, "floor": 0xFFFFFF, "wall": 0x222222,
+        "entry": 0x0077CC, "exit": 0x0077CC, "path": 0x2E8B57,
+        "pattern": 0xE67E22, "player": 0xCC3333,
+        "ui_bg": 0xE0E0E0, "ui_active": 0xCC3333,
+        "ui_inactive": 0xAAAAAA, "text": 0x111111,
+    },
+}
+THEME_ORDER = list(THEMES.keys())
+
+# =============================================================================
+
 # CONTROL -------------------------------------------------
 KEY_ESC = 65307
 KEY_SPACE = 32
@@ -89,33 +118,6 @@ KEY_NUMPAD_STAR = 65450
 KEY_NUMPAD_SLASH = 65455
 KEY_NUMPAD_DOT = 65439
 KEY_NUMPAD_ENTER = 65421
-
-# =============================================================================
-# COLORS (0xRRGGBB)
-# =============================================================================
-
-C_WHITE = 0xDDDDDD
-C_RED = 0xBB3333
-C_GREEN = 0x33BB33
-C_BLUE = 0x3333BB
-C_CYAN = 0x33BBBB
-C_MAGENTA = 0xBB33BB
-C_YELLOW = 0xBBBB33
-
-# ค่าเหล่านี้คือชื่อเรียกสีของเราเอง (ไม่ใช่ค่าที่ MLX กำหนดให้)
-# รูปแบบ 0xRRGGBB: คู่เลขหน้า = แดง, กลาง = เขียว, ท้าย = น้ำเงิน
-# write_pixel/write_rect จะแปลงเป็น BGR ให้เองตอนเขียนลง buffer
-C_BG = 0x323232         # พื้นหลังทั้งหน้าต่าง (เทาเข้ม)
-C_FLOOR = 0x404040      # พื้นช่อง maze ปกติ (เทาเข้มกว่า BG เล็กน้อย)
-C_WALL = 0xDDDDDD       # กำแพง (ขาวเงิน สว่างสุดในฉาก จะได้เห็นชัด)
-C_ENTRY = 0x2A4C73      # ช่องทางเข้า (น้ำเงินเหล็ก)
-C_EXIT = 0x2A4C73       # ช่องทางออก (สีเดียวกับ ENTRY โดยตั้งใจ)
-C_PATH = 0x499847       # เส้นเฉลย/passage ที่วาดทับพื้น (เขียวมอส)
-C_PATTERN = 0xF9A013    # ช่องพิเศษ/ลวดลาย เช่น เลข 42 (ส้มอำพัน)
-C_PLAYER = 0xA54900     # ตัวผู้เล่น/หัวของ path (ส้มไหม้)
-C_UI_BG = 0x1D1D1D      # พื้นหลังแผง UI ด้านข้าง (ดำสนิท)
-C_UI_ACTIVE = 0xA54900  # ปุ่ม/รายการที่ถูกเลือกอยู่ (สีเดียวกับ PLAYER)
-C_UI_INACTIVE = 0x2A4C73  # ปุ่ม/รายการปกติ (สีเดียวกับ ENTRY/EXIT)
 
 # =============================================================================
 # TEXT (built-in MLX bitmap font)
