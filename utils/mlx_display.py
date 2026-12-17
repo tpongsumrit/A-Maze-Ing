@@ -8,7 +8,7 @@ from mazegen.maze import Maze
 TILE_SIZE = 50
 WALL_SIZE = 1
 BORDER = 1
-UI_W = 400
+UI_W = 300
 UI_BTN_H = 30
 UI_BTN_W = UI_W - 120
 ANIM_STEP_DELAY = 0.2
@@ -272,11 +272,10 @@ class MlxDisplay():
         ui_center_x = self.maze_w + UI_W // 2
         self.write_rect(self.maze_w, 0, UI_W, self.win_h, mc.C_UI_BG)
         labels = [
-            ("Change Gen Algo", mc.C_UI_ACTIVE),
-            (f"Algo: {self.maze.config['algorithm']}",
-             mc.C_UI_ACTIVE),
-            ("Change Theme", mc.C_UI_INACTIVE),
-            ("A: Show Animation", mc.C_UI_ACTIVE)
+            (f"Algo:{self.maze.config['algorithm']}",
+             mc.C_UI_INACTIVE),
+            ("T:Change Theme", mc.C_UI_ACTIVE),
+            ("A:Animation", mc.C_UI_ACTIVE),
         ]
         self._ui_texts.clear()
         for i, (text, label_color) in enumerate(labels):
@@ -284,8 +283,7 @@ class MlxDisplay():
             label_y = TILE_SIZE + i * (UI_BTN_H * 2)
             self.write_rect(label_x, label_y, UI_BTN_W, UI_BTN_H, label_color)
             text_x = ui_center_x - (len(text) * mc.MLX_CHAR_W) // 2
-            # mlx_string_put ของ backend นี้วาด glyph ต่ำกว่า y ที่ส่งไป 5px
-            text_y = label_y + (UI_BTN_H - mc.MLX_CHAR_H) // 2 - 5
+            text_y = label_y + (UI_BTN_H - mc.MLX_CHAR_H) // 2
             self._ui_texts.append((text, text_x, text_y))
 
     def draw_ui_text(self) -> None:
