@@ -1,3 +1,5 @@
+import time
+
 import mlx
 import utils.mlx_config as mc
 from mazegen.maze import Maze
@@ -6,9 +8,10 @@ from mazegen.maze import Maze
 TILE_SIZE = 50
 WALL_SIZE = 1
 BORDER = 1
-UI_W = 400
+UI_W = 300
 UI_BTN_H = 30
 UI_BTN_W = UI_W - 120
+ANIM_STEP_DELAY = 0.2
 # -------------------------------------------------------
 
 
@@ -17,9 +20,12 @@ class MlxDisplay():
         self.maze = maze
         self.grid_cols = maze.width
         self.grid_rows = maze.height
-        self.maze_w = (self.grid_cols + 2 * BORDER) * TILE_SIZE
+        self.maze_w = (self.grid_cols + (2 * BORDER)) * TILE_SIZE
         self.win_w = self.maze_w + UI_W
         self.win_h = (self.grid_rows + (2 * BORDER)) * TILE_SIZE
+
+        self.theme_index = 0
+        self.theme = mc.THEMES[mc.THEME_ORDER[self.theme_index]]
 
         self.minilibx = mlx.Mlx()
 
@@ -32,10 +38,19 @@ class MlxDisplay():
                                                    self.win_w, self.win_h)
         tuple_data_addr = self.minilibx.mlx_get_data_addr(self.img_ptr)
         self.img_addr, _, self.img_size_line, _ = tuple_data_addr
+        self._ui_texts: list[tuple[str, int, int]] = []
 
     def run(self, entry: tuple[int, int], exit_pos: tuple[int, int],
             path_cells: list[tuple[int, int]]) -> None:
-        self.render_scene(entry, exit_pos, path_cells)
+
+        self.entry = entry
+        self.exit = exit_pos
+        self.animation_path = path_cells
+        self.animation_active = False
+
+        self.render_scene(self.entry, self.exit, self.animation_path)
+
+        self.minilibx.mlx_loop_hook(self.mlx_ptr, self.animation_handler, None)
 
         self.minilibx.mlx_hook(self.win_ptr, mc.EVENT_KEY_PRESS,
                                mc.MASK_KEY_PRESS, self.key_press_handler, None)
@@ -116,25 +131,29 @@ class MlxDisplay():
         """North wall: top edge strip, trimmed at both corners."""
         self.write_rect(self.tile_pixel_x(tile_col) + WALL_SIZE,
                         self.tile_pixel_y(tile_row),
-                        TILE_SIZE - 2 * WALL_SIZE, WALL_SIZE, mc.C_WALL)
+                        TILE_SIZE - 2 * WALL_SIZE, WALL_SIZE,
+                        self.theme["wall"])
 
     def draw_wall_south(self, tile_col: int, tile_row: int) -> None:
         """South wall: bottom edge strip, trimmed at both corners."""
         self.write_rect(self.tile_pixel_x(tile_col) + WALL_SIZE,
                         self.tile_pixel_y(tile_row) + TILE_SIZE - WALL_SIZE,
-                        TILE_SIZE - 2 * WALL_SIZE, WALL_SIZE, mc.C_WALL)
+                        TILE_SIZE - 2 * WALL_SIZE, WALL_SIZE,
+                        self.theme["wall"])
 
     def draw_wall_west(self, tile_col: int, tile_row: int) -> None:
         """West wall: left edge strip, trimmed at both corners."""
         self.write_rect(self.tile_pixel_x(tile_col),
                         self.tile_pixel_y(tile_row) + WALL_SIZE,
-                        WALL_SIZE, TILE_SIZE - 2 * WALL_SIZE, mc.C_WALL)
+                        WALL_SIZE, TILE_SIZE - 2 * WALL_SIZE,
+                        self.theme["wall"])
 
     def draw_wall_east(self, tile_col: int, tile_row: int) -> None:
         """East wall: right edge strip, trimmed at both corners."""
         self.write_rect(self.tile_pixel_x(tile_col) + TILE_SIZE - WALL_SIZE,
                         self.tile_pixel_y(tile_row) + WALL_SIZE,
-                        WALL_SIZE, TILE_SIZE - 2 * WALL_SIZE, mc.C_WALL)
+                        WALL_SIZE, TILE_SIZE - 2 * WALL_SIZE,
+                        self.theme["wall"])
 
     def draw_tile_walls(self, tile_col: int,
                         tile_row: int, cell: Maze.Cell) -> None:
@@ -147,17 +166,63 @@ class MlxDisplay():
         if cell.walls["top"]:
             self.draw_wall_north(tile_col, tile_row)
 
+    # Color Conversion
+    # -------------------------------------------------------
+    @staticmethod
+    def change_color_format(color: int) -> int:
+        # color ปกติเราใช้เป็น 0xRRGGBB -> 0xBBGGRR
+        # cuz mlx_string_put want this format
+        r = (color >> 16) & 0xFF
+        g = (color >> 8) & 0xFF
+        b = color & 0xFF
+        return (b << 16) | (g << 8) | r
+
     # HOOKS
     # -------------------------------------------------------
 
     def key_press_handler(self, keycode: int, param: object) -> int:
         if keycode == mc.KEY_ESC:
             self.minilibx.mlx_loop_exit(self.mlx_ptr)
+            return 0
+
+        if keycode == mc.KEY_A:
+            self.animation_active = True
+            self.animation_show = 0
+            self.animation_last = 0.0
+            self.render_scene(self.entry, self.exit, [])
+            return 0
+
+        if keycode == mc.KEY_T:
+            self.theme_index = (self.theme_index + 1) % len(mc.THEME_ORDER)
+            self.theme = mc.THEMES[mc.THEME_ORDER[self.theme_index]]
+            path = (self.animation_path[:self.animation_show]
+                    if self.animation_active else [])
+            self.render_scene(self.entry, self.exit, path)
+            return 0
+
         return 0
 
     def close_handler(self, param: object) -> int:
         self.minilibx.mlx_loop_exit(self.mlx_ptr)
         return 0
+
+    def animation_handler(self, param: object) -> None:
+        if not self.animation_active:
+            return
+        if self.animation_show >= len(self.animation_path):
+            self.animation_active = False
+            return
+
+        now = time.monotonic()
+        if now - self.animation_last < ANIM_STEP_DELAY:
+            return
+
+        self.animation_last = now
+        self.animation_show += 1
+        self.render_scene(self.entry,
+                          self.exit,
+                          self.animation_path[:self.animation_show])
+
     # SCENE RENDER
     # -------------------------------------------------------
 
@@ -174,28 +239,29 @@ class MlxDisplay():
         self.draw_overlay(entry, exit_pos)
         self.draw_ui()
         self.render()
+        self.draw_ui_text()
 
     def draw_floor(self) -> None:
         """Layer 1: Fill window background, then all maze tile interiors.
         Background covers the full window including the border margin.
         Everything else draws on top of this.
         """
-        self.write_rect(0, 0, self.win_w, self.win_h, mc.C_BG)
+        self.write_rect(0, 0, self.win_w, self.win_h, self.theme["bg"])
         for row in range(self.grid_rows):
             for col in range(self.grid_cols):
-                self.draw_tile(col, row, mc.C_FLOOR)
+                self.draw_tile(col, row, self.theme["floor"])
 
     def draw_pattern(self) -> None:
         """Layer 2: Pattern tiles - decorative cells, drawn over floor."""
         for row_cells in self.maze.grid:
             for cell in row_cells:
                 if cell.is_it42:
-                    self.draw_tile(cell.col, cell.row, mc.C_PATTERN)
+                    self.draw_tile(cell.col, cell.row, self.theme["pattern"])
 
     def draw_path(self, path_cells: list[tuple[int, int]]) -> None:
         """Layer 3: Solution path, drawn after pattern tiles."""
         for tile_col, tile_row in path_cells:
-            self.draw_tile(tile_col, tile_row, mc.C_PATH)
+            self.draw_tile(tile_col, tile_row, self.theme["path"])
 
     def draw_overlay(self, entry: tuple[int, int],
                      exit_pos: tuple[int, int]) -> None:
@@ -206,8 +272,8 @@ class MlxDisplay():
         conventional, not required: wall strips and tile interiors occupy
         different pixels and never overlap.
         """
-        self.draw_tile(*entry, mc.C_ENTRY)
-        self.draw_tile(*exit_pos, mc.C_EXIT)
+        self.draw_tile(*entry, self.theme["entry"])
+        self.draw_tile(*exit_pos, self.theme["exit"])
         for row in range(self.grid_rows):
             for col in range(self.grid_cols):
                 cell = self.maze.grid[row][col]
@@ -219,14 +285,25 @@ class MlxDisplay():
         Never overlaps maze area - drawn independently.
         """
         ui_center_x = self.maze_w + UI_W // 2
-        self.write_rect(self.maze_w, 0, UI_W, self.win_h, mc.C_UI_BG)
+        self.write_rect(self.maze_w, 0, UI_W, self.win_h, self.theme["ui_bg"])
         labels = [
-            (UI_BTN_W, UI_BTN_H, mc.C_UI_ACTIVE),
-            (UI_BTN_W, UI_BTN_H, mc.C_UI_INACTIVE),
-            (UI_BTN_W, UI_BTN_H, mc.C_UI_INACTIVE),
-            (UI_BTN_W, UI_BTN_H, mc.C_UI_INACTIVE),
+            (f"Gen:{self.maze.config['algorithm']}",
+             self.theme["ui_inactive"]),
+            ("Solve:BFS", self.theme["ui_inactive"]),
+            ("T:Change Theme", self.theme["ui_active"]),
+            ("A:Animation", self.theme["ui_active"]),
         ]
-        for i, (label_w, label_h, label_color) in enumerate(labels):
-            label_x = ui_center_x - label_w // 2
+        self._ui_texts.clear()
+        for i, (text, label_color) in enumerate(labels):
+            label_x = ui_center_x - UI_BTN_W // 2
             label_y = TILE_SIZE + i * (UI_BTN_H * 2)
-            self.write_rect(label_x, label_y, label_w, label_h, label_color)
+            self.write_rect(label_x, label_y, UI_BTN_W, UI_BTN_H, label_color)
+            text_x = ui_center_x - (len(text) * mc.MLX_CHAR_W) // 2
+            text_y = label_y + (UI_BTN_H - mc.MLX_CHAR_H) // 2
+            self._ui_texts.append((text, text_x, text_y))
+
+    def draw_ui_text(self) -> None:
+        for text, text_x, text_y in self._ui_texts:
+            self.minilibx.mlx_string_put(
+                self.mlx_ptr, self.win_ptr, text_x, text_y,
+                self.change_color_format(self.theme["text"]), text)

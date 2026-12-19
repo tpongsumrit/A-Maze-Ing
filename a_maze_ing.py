@@ -54,8 +54,8 @@ def main() -> None:
 
     cells = path_cells(location, (exit_pos[1], exit_pos[0]))
 
-    # mlx = MlxDisplay(maze)
-    # mlx.run(entry, exit_pos, cells)
+    mlx = MlxDisplay(maze)
+    mlx.run(entry, exit_pos, cells)
 
 
 def openfile(path: str) -> str | None:
